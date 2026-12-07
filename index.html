@@ -210,6 +210,22 @@ html[data-layout="landscape"] .hub > * { width: 100%; max-width: 640px; margin-l
 html[data-layout="landscape"] .side-head.narrow .topbar .logo { display: none; }
 html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: center; }
 
+/* UX fix 2026-12-07 — mode chip (opens the hub = mode picker), first-move hint, hub credit */
+.hud .stat.small.modechip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 2px 10px; margin-left: auto; font: inherit; font-size: 12px; color: #E9EEF9; text-align: right; cursor: pointer;
+  background: rgba(60, 78, 128, .55); border: 2px solid #5C6FA8; border-radius: 6px; }
+.hud .stat.small.modechip:hover { background: rgba(80, 102, 160, .7); }
+.hud .stat.small.modechip:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.modechip .mc-txt { white-space: normal; line-height: 1.2; }
+.modechip .mc-chev { width: 0; height: 0; flex: none; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #E9EEF9; }
+.hint { position: absolute; left: 8px; right: 8px; margin: 0; text-align: center; font-size: 14px; font-weight: 700; color: #E9EEF9; text-shadow: 0 1px 0 #0B0D14, 0 0 6px #0B0D14; pointer-events: none; z-index: 1; }
+.hint[hidden] { display: none; }
+.hub-credit { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--n5); }
+html[data-layout="landscape"] .hub-credit { grid-column: 1 / -1; }
+/* result card: larger button + detail text (review Tr5: ~11 px) */
+#result .pbtn { font-size: 16px; min-height: 48px; }
+#result .sub { font-size: 14px; }
+#result .scores { font-size: 15px; }
+
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-LFCCN0JDX6"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}try{gtag('js',new Date());gtag('config','G-LFCCN0JDX6',{allow_google_signals:false,allow_ad_personalization_signals:false});}catch(e){}</script>
 </head>
@@ -232,13 +248,14 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
     <div class="stat" id="best-box"><span class="icon" data-icon="best"></span><span class="lbl" id="best-lbl" data-i18n="hud.best">최고</span><b id="best">0</b></div>
     <div class="stat" id="goal" hidden><span class="icon" data-icon="target"></span><b id="goal-val"></b></div>
     <div class="stat" id="left" hidden><span class="icon" data-icon="moves"></span><b id="left-val"></b></div>
-    <div class="stat small"><span id="mode-label"></span> · <span id="stage"></span></div>
+    <button id="btn-modes" class="stat small modechip" type="button" aria-label="모드 선택" data-i18n-aria="aria.modes"><span class="mc-txt"><span id="mode-label"></span> · <span id="stage"></span></span><span class="mc-chev" aria-hidden="true"></span></button>
   </section>
   <div id="feedback" class="feedback" aria-live="polite"></div>
   </div>
   <main class="stage-wrap">
     <canvas id="game" aria-label="게임 보드와 조각 트레이" data-i18n-aria="aria.board" aria-describedby="how-to"></canvas>
     <canvas id="trayfx" class="layer" aria-hidden="true"></canvas><canvas id="fx" class="layer" aria-hidden="true"></canvas><canvas id="top" class="layer full" aria-hidden="true"></canvas>
+    <p id="hint" class="hint" hidden aria-hidden="true" data-i18n="hint.drag">블록을 끌어서 판에 놓아요</p>
     <section id="result" class="sheet panel" hidden>
       <img id="result-banner" class="banner" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAaCAYAAAB8WJiDAAABoklEQVR42u2ZO07EMBCGx5G7bKiC6ImUI9BQ5gR7ie04AOeg4xKcIBINDUdYKfQrUpFNbSpLYDz4kTgWw/zdbmY91ow/z0xWAACUVa2ARU7zNApRVrU6vx44GgS1u3mEgsNAW5xg4pIAAKf7Z44EE8z6swTH6urpBQAATvvboOf6e1PYOrn8h66Prevrx9c+iOB5GkXTH/moE1PTH2GeRiH1vNT0oIauTUKyabe7uLQ+P3+8r0IyRkQq/z/GE2R9LR1n135M+9DkfqvBTDItcq01OJZkfQJ9CYi9KXz9m59T+1+6/lr7MZNr7aKZZBrk/tpFh5Ks7VzkbEVMakJ9ewJXN+yKl28vgCWX5+D/OgeXVR3VUecmWfvNTTDWFWM3zdKufuhaaHpQNoqLtZLLyquha61/+8oUyc11QFJ35+acjd0YubpoG8kFk0ubZLllcl21OXUNDfWP9RSuffq+W3bZxcbjK8kFk0ubZLkGEdgBcRGxtBZt5d/8nctf6LSRsjbzHExcoqxq9XDNgaCouzcmmLw4wdSvaD0mcSjoaZ5G8QlNSQeGHlaqtgAAAABJRU5ErkJggg==" alt="">
       <p id="result-title" class="title"></p>
@@ -280,6 +297,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
         <button id="hub-settings" class="pbtn alt"><span class="icon" data-icon="settings"></span><span data-i18n="hub.settings">설정</span></button>
       </div>
       <button id="hub-levels" class="linkish" data-i18n="hub.levels">레벨 고르기</button>
+      <p class="hub-credit" data-i18n="credit.line">그림과 소리는 한판공방에서 만들었어요</p>
     </div>
     <div id="hub-pane-levels" class="hub-pane panel" hidden>
       <div class="sheet-head"><b data-i18n="hub.levelsTitle">어드벤처 레벨</b><button class="pbtn alt small hub-back" data-i18n="hub.back">뒤로</button></div>
@@ -1780,7 +1798,8 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       const fs = Math.max(1, Math.floor(px * 0.75));
       const frame = 8 * fs;
       const bw = cell * cols, bh = cell * rows;
-      const bx = Math.round((W - bw) / 2), by = pad + frame;
+      const bx = Math.round((W - bw) / 2);
+      const by = pad + frame;
       const trayTop = by + bh + frame + pad;
       const trayH = H - trayTop - pad;
       const slotW = Math.floor((W - pad * 2) / this.cfg.generation.traySize);
@@ -1805,6 +1824,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
         slots,
         tc,
         pad,
+        freeBottom: Math.max(0, H - pad - (trayTop + slotH)),
         mode: "portrait",
         slotInset: [pad / 2, 0],
         trayArea: [0, trayTop - 1, W, H - trayTop + 1],
@@ -2690,6 +2710,9 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
   var STRINGS = {
     ko: {
       "aria.sfx": "\uD6A8\uACFC\uC74C \uCF1C\uAE30/\uB044\uAE30",
+      "aria.modes": "\uBAA8\uB4DC \uC120\uD0DD (\uD074\uB798\uC2DD\xB7\uB370\uC77C\uB9AC\xB7\uC5B4\uB4DC\uBCA4\uCC98)",
+      "hint.drag": "\uBE14\uB85D\uC744 \uB04C\uC5B4\uC11C \uD310\uC5D0 \uB193\uC544\uC694",
+      "credit.line": "\uADF8\uB9BC\uACFC \uC18C\uB9AC\uB294 \uD55C\uD310\uACF5\uBC29\uC5D0\uC11C \uB9CC\uB4E4\uC5C8\uC5B4\uC694",
       "aria.bgm": "\uBC30\uACBD\uC74C\uC545 \uCF1C\uAE30/\uB044\uAE30",
       "aria.menu": "\uC77C\uC2DC\uC815\uC9C0\uD558\uACE0 \uBA54\uC778 \uD654\uBA74\uC73C\uB85C",
       "aria.new": "\uC0C8 \uD310",
@@ -2714,7 +2737,6 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       "res.again": "\uB2E4\uC2DC \uD558\uAE30",
       "res.retry": "\uB2E4\uC2DC",
       "res.practice": "\uC5F0\uC2B5\uD558\uAE30",
-      "res.ok": "\uD655\uC778",
       "res.next": "\uB2E4\uC74C \uB808\uBCA8",
       "res.share": "\uACF5\uC720",
       "res.home": "\uD648",
@@ -2831,6 +2853,9 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
     },
     en: {
       "aria.sfx": "Sound effects on/off",
+      "aria.modes": "Choose a mode (Classic, Daily, Adventure)",
+      "hint.drag": "Drag a block onto the board",
+      "credit.line": "Art and sound made by Hanpan Gongbang.",
       "aria.bgm": "Music on/off",
       "aria.menu": "Pause and go to the main menu",
       "aria.new": "New game",
@@ -2855,7 +2880,6 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       "res.again": "Play again",
       "res.retry": "Retry",
       "res.practice": "Practice",
-      "res.ok": "OK",
       "res.next": "Next level",
       "res.share": "Share",
       "res.home": "Home",
@@ -3584,9 +3608,10 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       }
     }
     ev(name, f) {
-      this.bus?.emit(name, { placement: "afterGameOverBeforeResult", adapter: this.adapter.name, ...f });
+      this.bus?.emit(name, { placement: "afterResultBeforeNext", adapter: this.adapter.name, ...f });
     }
-    // Called only from the game-end path, after the last-board hold. Resolves when the result flow may continue.
+    // Called only when the player, having SEEN the result card, asks for the next round (play again / retry / next level). Resolves when that
+    // next round may start (ad closed, failed, skipped or not allowed) — the caller always continues to the next game, never to a title.
     async afterGameEnd(ctx) {
       const c = this.breakBeforePlay ? { ok: false, reason: "portal-break-on-play" } : this.policy.check(ctx);
       if (!c.ok) {
@@ -3601,7 +3626,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       let r;
       try {
         r = await Promise.race([
-          this.adapter.showInterstitial({ placement: "afterGameOverBeforeResult" }),
+          this.adapter.showInterstitial({ placement: "afterResultBeforeNext" }),
           new Promise((res) => {
             timer = setTimeout(() => {
               if (!this.started) res({ shown: false, reason: "no-response" });
@@ -4659,6 +4684,18 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       uiState.fitsCache = game.tray.map((t2) => !t2.placed && fitsAnywhere(game.board, t2.piece));
     };
     const bestLabel = () => t(game.kind === "daily" ? "hud.today" : "hud.best");
+    let hintKey = "";
+    const updateHint = () => {
+      const el = $2("#hint");
+      const L = R.L;
+      const dpr = R.dpr || 1;
+      const show = !!(game && !game.ended && !game.moves.length && L && L.mode === "portrait" && !uiState.modal && $2("#hub").hidden && L.freeBottom >= 40 * dpr);
+      const key = show ? `1:${Math.round((L.trayTop + L.trayH) / dpr)}:${getLang()}` : "0";
+      if (key === hintKey) return;
+      hintKey = key;
+      el.hidden = !show;
+      if (show) el.style.top = `${Math.round((L.trayTop + L.trayH) / dpr) + 14}px`;
+    };
     const hud = () => {
       if (!game) return;
       refreshFits();
@@ -4671,6 +4708,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       detach = game.on(onGameEvent);
       activeMs = g.priorActiveMs || 0;
       endToken++;
+      pendingAd = null;
       ui.hideResult();
       ui.clearFeedback();
       R.clearing = [];
@@ -4747,10 +4785,6 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
         });
       } else if (k === "challenge") Object.assign(info, { title: t(g.won ? "res.goalReached" : "res.gameOver"), banner: g.won ? "banner_goal" : "banner_nomoves" });
       else Object.assign(info, { title: t("res.gameOver"), banner: "banner_nomoves", sub: [lastRecord?.inserted && lastRecord.rank ? t("res.rank", { n: lastRecord.rank }) : "", streakTxt].filter(Boolean).join(" \xB7 ") });
-      if (firstRunRound) {
-        info.restartLabel = t("res.ok");
-        info.next = false;
-      }
       ui.showResult(g, R.L, R.dpr, info);
       uiState.modal = null;
     };
@@ -4762,6 +4796,8 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
     let lastRecord = null;
     let lastShare = null;
     let firstRunRound = false;
+    let pendingAd = null;
+    let adBusy = false;
     const onEnd = (ev) => {
       const g = game;
       const dk = g.dateKey || today();
@@ -4785,11 +4821,14 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       if (st.newBadges.length) notice(t("notice.badge", { n: st.newBadges.at(-1) }));
       ads.gameplayStop();
       bus.emit("game_end", { mode: g.kind === "challenge" ? g.modeId : g.kind, score: g.score, placements: g.placements, lines: g.lines, maxCombo: g.maxCombo, maxStage: g.maxStage, perfectClears: g.perfectClears, durationMs: Math.round(activeMs), endReason: g.endReason, newBest: !!g.newBest });
+      pendingAd = { kind: g.kind, durationMs: activeMs, installGamesEnded: installGames };
+      if (ads.breakBeforePlay) {
+        ads.afterGameEnd({ ...pendingAd, afterButton: false, removeAds: false });
+        pendingAd = null;
+      }
       const token = ++endToken;
       const hold = cfg.monetization?.interstitial?.lastBoardHoldMs ?? 1e3;
-      setTimeout(async () => {
-        if (token !== endToken) return;
-        await ads.afterGameEnd({ kind: g.kind, durationMs: activeMs, installGamesEnded: installGames, afterButton: false, removeAds: iap.entitlements().removeAds });
+      setTimeout(() => {
         if (token === endToken) showEnd();
       }, hold);
     };
@@ -4903,14 +4942,34 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       if (ads.showing) return void 0;
       return ads.commercialBreak().then(() => fn());
     };
+    const nextRound = async (fn) => {
+      if (adBusy) return;
+      const c = pendingAd;
+      if (!c || !game?.ended || ads.breakBeforePlay) {
+        fn();
+        return;
+      }
+      adBusy = true;
+      pendingAd = null;
+      try {
+        await ads.afterGameEnd({ ...c, afterButton: false, removeAds: iap.entitlements().removeAds });
+      } catch {
+      } finally {
+        adBusy = false;
+      }
+      fn();
+    };
     const restart = () => {
       audio.play("ui_tap");
-      toPlay(() => startMode({ modeId: game.modeId, level: game.level }));
+      nextRound(() => toPlay(() => startMode({ modeId: game.modeId, level: game.level })));
     };
     $2("#btn-restart").addEventListener("click", () => {
       if (firstRunRound) {
-        leaveFirstResult();
-        return;
+        firstRunRound = false;
+        if (!settings.hubSeen) {
+          settings = { ...settings, hubSeen: true };
+          persistSettings();
+        }
       }
       restart();
     });
@@ -4918,7 +4977,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       const n = nextLevel();
       if (n) {
         audio.play("ui_tap");
-        toPlay(() => startMode({ modeId: "adventure", level: n }));
+        nextRound(() => toPlay(() => startMode({ modeId: "adventure", level: n })));
       }
     });
     $2("#btn-share").addEventListener("click", async () => {
@@ -5203,6 +5262,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
         else if ($2("#hub-main").hidden) hubPane(null);
       }
     });
+    $2("#btn-modes").addEventListener("click", () => $2("#btn-menu").click());
     $2("#btn-menu").addEventListener("click", () => {
       if (uiState.modal === "confirm" || uiState.modal === "hub") return;
       audio.play("ui_tap");
@@ -5368,6 +5428,7 @@ html[data-layout="landscape"] .side-head.narrow .topbar { justify-content: cente
       const dt = lastT ? Math.min(250, now - lastT) : 0;
       lastT = now;
       if (game && !document.hidden && !game.ended && !uiState.modal && !ads.showing && game.firstInputAt) activeMs += dt;
+      updateHint();
       uiState.drag = input.drag;
       uiState.selected = input.selected;
       if (game && $2("#hub").hidden) R.draw(game, uiState, now);
